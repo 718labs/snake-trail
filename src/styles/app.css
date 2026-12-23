@@ -1,0 +1,78 @@
+/* Snake Trail — mobile-first, modern clean gamey (718labs games standard) */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; overflow-x: hidden; }
+body {
+  background: var(--color-bg); color: var(--color-ivory);
+  font-family: var(--font-body); font-size: var(--text-body-size);
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-theme="light"] { --color-bg:#F1F5F9; --color-surface:#FFFFFF; --color-surface-elevated:#E2E8F0; --color-border:#CBD5E1; --color-ivory:#0F172A; --color-muted:#64748B; }
+html[data-theme="felt"] { --color-bg:#06281C; --color-surface:#0B3D2A; --color-surface-elevated:#10513A; --color-border:#166B4D; }
+
+.app-shell { max-width: 560px; margin: 0 auto; padding: 12px 14px 28px; }
+.topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 0 12px; }
+.brand { display:flex; align-items:center; gap:10px; }
+.brand-mark { display:flex; align-items:center; gap:3px; }
+.brand-mark .seg { width:14px; height:14px; border-radius:5px; background:var(--color-primary); display:block; }
+.brand-mark .s2 { opacity:.75 } .brand-mark .s3 { opacity:.5 }
+.brand-mark .food { border-radius:50%; background:var(--color-accent); width:12px; height:12px; margin-left:4px; }
+.brand-name { font-family:var(--font-display); font-size:24px; line-height:1.1; }
+.brand-sub { color:var(--color-muted); font-size:13px; }
+.topbar-actions { display:flex; gap:8px; }
+.icon-btn { width:44px; height:44px; border-radius:12px; border:1px solid var(--color-border);
+  background:var(--color-surface); color:var(--color-ivory); font-size:18px; cursor:pointer; }
+.icon-btn.off { opacity:.45; }
+
+.hud { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:10px; }
+.hud-card { background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-md);
+  padding:8px 6px; text-align:center; box-shadow:var(--shadow-card); }
+.hud-label { display:block; color:var(--color-muted); font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+.hud-value { font-family:var(--font-mono); font-size:20px; font-weight:600; }
+
+.controls { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+.segmented { display:flex; background:var(--color-surface); border:1px solid var(--color-border);
+  border-radius:999px; padding:3px; }
+.seg-btn { border:0; background:transparent; color:var(--color-muted); font:600 14px var(--font-body);
+  padding:9px 14px; border-radius:999px; cursor:pointer; min-height:40px; }
+.seg-btn.active { background:var(--color-primary); color:#06281C; }
+.seg-btn:disabled { opacity:.4; cursor:default; }
+.mode-note { text-align:center; color:var(--color-muted); font-size:13px; margin:8px 0 10px; }
+
+.board-wrap { position:relative; width:min(100%, 92vw, 520px); margin:0 auto; }
+#board { width:100%; aspect-ratio:1; display:block; border-radius:18px; border:1px solid var(--color-border);
+  background:var(--color-surface); touch-action:none; box-shadow:var(--shadow-card); }
+.overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:8px; text-align:center; padding:20px; border-radius:18px; background:rgba(15,23,42,.72); color:#F8FAFC; }
+.overlay[hidden] { display:none; }
+.overlay-title { font-family:var(--font-display); font-size:32px; margin:0; }
+.overlay-detail { color:#CBD5E1; margin:0; max-width:340px; }
+.overlay-actions { margin-top:8px; display:flex; gap:10px; }
+
+.btn { border:0; border-radius:999px; font:600 16px var(--font-body); padding:13px 26px; cursor:pointer; min-height:52px; }
+.btn-primary { background:var(--color-primary); color:#06281C; }
+.btn-secondary { background:var(--color-surface); color:var(--color-ivory); border:1px solid var(--color-border); }
+.btn:disabled { opacity:.45; cursor:default; }
+.play-row { display:flex; gap:10px; justify-content:center; margin:12px 0 4px; }
+
+.dpad { display:grid; grid-template-columns:repeat(3,72px); gap:8px; justify-content:center; margin:14px auto 6px; }
+.pad-btn { width:72px; height:64px; border-radius:16px; border:1px solid var(--color-border);
+  background:var(--color-surface); color:var(--color-ivory); font-size:22px; cursor:pointer; touch-action:none; }
+.pad-btn:active { background:var(--color-primary); color:#06281C; }
+.pad-center { font-size:15px; color:var(--color-muted); }
+
+.foot { text-align:center; color:var(--color-muted); font-size:12px; margin-top:16px; }
+.dialog { border:1px solid var(--color-border); border-radius:18px; background:var(--color-surface);
+  color:var(--color-ivory); max-width:min(92vw,480px); padding:22px; }
+.dialog::backdrop { background:rgba(2,6,23,.6); }
+.dialog h2 { font-family:var(--font-display); margin-top:0; }
+.dialog li { margin:6px 0; }
+.dialog form { margin-top:16px; text-align:right; }
+.stat-grid { display:grid; grid-template-columns:1fr auto; gap:8px 18px; font-size:15px; }
+.stat-grid b { font-family:var(--font-mono); text-align:right; }
+
+@media (hover:hover) and (pointer:fine) {
+  .icon-btn:hover, .pad-btn:hover, .btn-secondary:hover { border-color:var(--color-primary-focus); }
+  .btn-primary:hover { background:var(--color-primary-hover); }
+  .seg-btn:hover:not(.active) { color:var(--color-ivory); }
+}
+@media (min-width:640px) { .dpad { grid-template-columns:repeat(3,80px); } .pad-btn{width:80px} }

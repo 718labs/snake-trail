@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Snake Trail — Eat, Grow, Don't Cross Your Trail</title>
+  <meta name="description" content="Modern, mobile-first client-only Snake Trail. Swipe, tap-pad, or keyboard steering, speed levels, walls or wrap, a daily obstacle trail with streaks, stats — no account, plays offline." />
+  <meta name="theme-color" content="#0F172A" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="src/styles/tokens.css?v=20261223-snake01" />
+  <link rel="stylesheet" href="src/styles/app.css?v=20261223-snake01" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Snake Trail" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i class="seg s1"></i><i class="seg s2"></i><i class="seg s3"></i><i class="seg food"></i></span>
+        <div><div class="brand-name">Snake Trail</div><div class="brand-sub">Eat. Grow. Don't cross.</div></div>
+      </div>
+      <div class="topbar-actions">
+        <button id="stats-btn" class="icon-btn" aria-label="Statistics" title="Statistics">▦</button>
+        <button id="rules-btn" class="icon-btn" aria-label="How to play" title="How to play">?</button>
+        <button id="theme-btn" class="icon-btn" aria-label="Cycle theme" title="Theme">◐</button>
+        <button id="sound-btn" class="icon-btn" aria-label="Toggle sound" title="Sound">♪</button>
+      </div>
+    </header>
+
+    <section class="hud" aria-label="Score">
+      <div class="hud-card"><span class="hud-label">Score</span><span class="hud-value" id="hud-score">0</span></div>
+      <div class="hud-card"><span class="hud-label">Best</span><span class="hud-value" id="hud-best">0</span></div>
+      <div class="hud-card"><span class="hud-label">Length</span><span class="hud-value" id="hud-length">3</span></div>
+      <div class="hud-card"><span class="hud-label" id="hud-streak-label">Daily streak</span><span class="hud-value" id="hud-streak">0</span></div>
+    </section>
+
+    <div class="controls" role="group" aria-label="Game options">
+      <div class="segmented" id="mode-seg">
+        <button data-mode="classic" class="seg-btn active">Classic</button>
+        <button data-mode="daily" class="seg-btn">Daily Trail</button>
+      </div>
+      <div class="segmented" id="speed-seg" aria-label="Speed">
+        <button data-speed="chill" class="seg-btn">Chill</button>
+        <button data-speed="classic" class="seg-btn active">Classic</button>
+        <button data-speed="turbo" class="seg-btn">Turbo</button>
+      </div>
+      <div class="segmented" id="walls-seg" aria-label="Edges">
+        <button data-walls="walls" class="seg-btn active">Walls</button>
+        <button data-walls="wrap" class="seg-btn">Wrap</button>
+      </div>
+    </div>
+    <p class="mode-note" id="mode-note">Swipe on the board, use the pad, or arrow / WASD keys.</p>
+
+    <main class="board-wrap">
+      <canvas id="board" width="540" height="540" aria-label="Snake Trail board. Swipe or use arrow keys to steer."></canvas>
+      <div id="overlay" class="overlay">
+        <p class="overlay-title" id="overlay-title">Ready?</p>
+        <p class="overlay-detail" id="overlay-detail">Steer with a swipe, the pad below, or arrow / WASD keys.</p>
+        <div class="overlay-actions">
+          <button id="start-btn" class="btn btn-primary">Start</button>
+        </div>
+      </div>
+    </main>
+
+    <div class="play-row">
+      <button id="pause-btn" class="btn btn-secondary" disabled>Pause</button>
+      <button id="restart-btn" class="btn btn-secondary">Restart</button>
+    </div>
+
+    <nav class="dpad" aria-label="Steering pad">
+      <span></span><button class="pad-btn" data-dir="up" aria-label="Steer up">▲</button><span></span>
+      <button class="pad-btn" data-dir="left" aria-label="Steer left">◀</button>
+      <button class="pad-btn pad-center" id="pad-pause" aria-label="Pause or resume">❚❚</button>
+      <button class="pad-btn" data-dir="right" aria-label="Steer right">▶</button>
+      <span></span><button class="pad-btn" data-dir="down" aria-label="Steer down">▼</button><span></span>
+    </nav>
+
+    <footer class="foot">718labs · client-only · works offline once installed</footer>
+  </div>
+
+  <dialog id="rules-dialog" class="dialog">
+    <h2>How to play</h2>
+    <p>Steer the snake to the amber orb. Each orb scores <strong>10</strong> and grows your trail by one. The run ends when you hit a wall, a stone, or your own trail.</p>
+    <ul>
+      <li><strong>Steer:</strong> swipe on the board (mouse drag works too), tap the pad, or use arrow / WASD keys. Space pauses.</li>
+      <li><strong>Speed:</strong> Chill, Classic, or Turbo — and every orb makes you a little faster.</li>
+      <li><strong>Walls / Wrap:</strong> walls end the run; wrap sends you out the other side.</li>
+      <li><strong>Daily Trail:</strong> one seeded stone field per day, same for everyone. Play it to keep your streak; beat your daily best.</li>
+      <li>You can't reverse into yourself — plan turns a step ahead as the trail grows.</li>
+    </ul>
+    <h3>Install on your phone</h3>
+    <ul>
+      <li><strong>Android:</strong> tap the Install app button if shown, or use the browser menu → Install app.</li>
+      <li><strong>iPhone / iPad (Safari):</strong> tap Share → Add to Home Screen.</li>
+      <li><strong>Desktop Chrome / Edge:</strong> use the install icon in the address bar.</li>
+      <li>Installed games open full-screen, work offline, and keep stats on your device.</li>
+    </ul>
+    <form method="dialog"><button class="btn btn-primary">Close</button></form>
+  </dialog>
+
+  <dialog id="stats-dialog" class="dialog">
+    <h2>Statistics</h2>
+    <div id="stats-body"></div>
+    <form method="dialog"><button class="btn btn-primary">Close</button></form>
+  </dialog>
+
+  <script type="module" src="src/app.js?v=20261223-snake01"></script>
+  <script type="module" src="src/pwa.js?v=20261223-snake01"></script>
+</body>
+</html>
